@@ -24,6 +24,19 @@ class Mostrador:
     def retirar_plato(self,pedido):
         self._pedidos.remove(pedido)
 
+    def _buscar_descartado(self):
+        for pedido in self._pedidos:
+            if pedido.estado == EstadoPedido.DESCARTADO:
+                return pedido
+
+        return None
+
+    def _limpiar_descartados(self):
+        descartado = self._buscar_descartado()
+        while descartado is not None:
+            self.retirar_plato(descartado)
+            descartado = self._buscar_descartado()    
+
 class Cocina:
     def __init__(self,mostrador):
         self._mostrador = mostrador

@@ -17,6 +17,10 @@ class Cliente(ABC):
     def fase(self):
         return self._fase
 
+    @property
+    def se_fue(self):
+        return self._se_fue
+
 
     def avanzar(self, seg_transcurridos):
         if self._se_fue == True:

@@ -23,3 +23,9 @@ class EstadoPedido(Enum):
     EN_MESA = 6
     EN_BANDEJA_PARA_LAVAR = 7
     DESCARTADO = 8
+
+class EstadoPartida(Enum):
+    JUGANDO = 1
+    VICTORIA = 2
+    DERROTA_PERDIDOS = 3
+    DERROTA_TIEMPO = 4
