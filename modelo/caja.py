@@ -8,7 +8,7 @@ class Caja:
     def dinero(self):
         return self._dinero
 
-    def insertar(self,monto):
+    def ingresar(self,monto):
         if monto <= 0:
             raise ErrorAccionInvalida("El Monto debe ser mayor a 0")
 

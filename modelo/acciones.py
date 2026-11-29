@@ -32,6 +32,7 @@ class TomarPedido(Accion):
 
     def ejecutar(self, mesera):
          pedido = Pedido(self._mesa)
+         self._mesa.asignar_pedido(pedido)
          mesera.comandas.agregar(pedido)
 
          self._mesa.cliente.siguiente_fase()

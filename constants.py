@@ -11,3 +11,11 @@ TIEMPO_VIAJE = 1.5
 #Para las listas acotadas
 COMANDAS_EN_MANO = 2
 BANDEJAS_EN_MANO = 2
+
+#Motor
+PRIMER_CLIENTE = 3
+CIERRE_PUERTA = 270
+
+#Umbrales de estrellas
+ESTRELLAS_2 = 1.2 #(120% de la meta)
+ESTRELLAS_3 = 1.4 #(140% de la meta)
