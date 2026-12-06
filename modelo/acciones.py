@@ -149,7 +149,7 @@ class Cobrar(Accion):
 
         MontoTotal = PRECIO_PLATO + self._mesa.cliente.calcular_propina(satisfaccion)
 
-        self._caja.insertar(MontoTotal)
+        self._caja.ingresar(MontoTotal)
 
         self._mesa.ensuciar()
 

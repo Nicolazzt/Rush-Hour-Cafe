@@ -16,7 +16,6 @@ class ListaAcotada:
         return len(self._elementos) >= self._capacidad
          
 
-
     def agregar(self,elemento):
         if self.estaLlena() == True:
             raise ErrorListaLlena("No hay espacio disponible")
