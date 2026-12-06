@@ -25,6 +25,18 @@ class MotorJuego:
         return self._tiempo
 
     @property
+    def meta(self):
+        return self._meta
+
+    @property
+    def duracion(self):
+        return self._duracion
+
+    @property
+    def max_perdidos(self):
+        return self._max_perdidos
+
+    @property
     def estado(self):
         return self._estado
 

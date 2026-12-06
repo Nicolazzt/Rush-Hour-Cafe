@@ -37,6 +37,15 @@ class Mostrador:
             self.retirar_plato(descartado)
             descartado = self._buscar_descartado()    
 
+    @property
+    def pedidos_disponibles(self):
+        disponibles = []
+        for pedido in self._pedidos:
+            if pedido.estado == EstadoPedido.EN_MOSTRADOR:
+                disponibles.append(pedido)
+
+        return disponibles
+
 class Cocina:
     def __init__(self,mostrador):
         self._mostrador = mostrador
