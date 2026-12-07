@@ -27,7 +27,7 @@ class TomarPedido(Accion):
             raise ErrorAccionInvalida("La mesa se encuentra vacia")
         elif self._mesa.cliente.fase != FaseCliente.LEYENDO_MENU:
             raise ErrorAccionInvalida("Accion Invalida en este momento")
-        elif mesera.comandas.estaLlena():
+        elif mesera.objetos_en_mano:
             raise ErrorAccionInvalida("La mesera no puede en este momento")
 
     def ejecutar(self, mesera):
@@ -118,7 +118,7 @@ class RecogerPlato(Accion):
         self._mostrador = mostrador
 
     def validar(self, mesera):
-        if mesera.bandejas.estaLlena():
+        if mesera.objetos_en_mano:
             raise ErrorAccionInvalida("La mesera se encuentra muy llena")
 
         if self._mostrador.buscar_por_mesa(self._mesa) is None:
@@ -161,7 +161,7 @@ class RecogerSucio(Accion):
         self._mesa = mesa
 
     def validar(self, mesera):
-        if mesera.bandejas.estaLlena():
+        if mesera.objetos_en_mano:
             raise ErrorAccionInvalida("La mesera se encuentra muy llena")
 
         if self._mesa.estado != EstadoMesa.SUCIA:

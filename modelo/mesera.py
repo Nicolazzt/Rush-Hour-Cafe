@@ -1,5 +1,5 @@
 from estructuras.lista_acotada import ListaAcotada
-from constants import BANDEJAS_EN_MANO, COMANDAS_EN_MANO,TIEMPO_VIAJE
+from constants import BANDEJAS_EN_MANO, COMANDAS_EN_MANO,TIEMPO_VIAJE,OBJETOS_EN_MANO
 from estructuras.cola import Cola
 from modelo.excepciones import ErrorAccionInvalida
 
@@ -18,6 +18,10 @@ class Mesera:
     @property
     def comandas(self):
         return self._comandas
+
+    @property 
+    def objetos_en_mano(self):
+        return len(self._comandas) + len(self._bandejas) >= OBJETOS_EN_MANO
 
     def encolar_accion(self,accion):
         accion.validar(self)

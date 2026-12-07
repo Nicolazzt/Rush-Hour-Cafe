@@ -21,6 +21,10 @@ class Cliente(ABC):
     def se_fue(self):
         return self._se_fue
 
+    @property
+    def porcentaje_paciencia(self):
+        return (self._tiempo_restante_de_fase / self.TIEMPOS_FASE[self._fase]) * 100
+
 
     def avanzar(self, seg_transcurridos):
         if self._se_fue == True:

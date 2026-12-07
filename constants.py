@@ -6,11 +6,12 @@ UMBRAL_NORMAL = 30
 
 #Economía del juego
 PRECIO_PLATO = 50
-TIEMPO_VIAJE = 1.5
+TIEMPO_VIAJE = 0.3
 
 #Para las listas acotadas
 COMANDAS_EN_MANO = 2
 BANDEJAS_EN_MANO = 2
+OBJETOS_EN_MANO = 2
 
 #Motor
 PRIMER_CLIENTE = 3
