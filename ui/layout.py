@@ -76,6 +76,30 @@ def calcular_rects_platos(rect_mostrador,cantidad=4):
 
     return rects_platos
 
+def calcular_rects_mano(rect_barra, cantidad, tamano=28, separacion=34, margen_der=16):
+    rects = []
+    # De derecha a izquierda: último hueco cerca de rect_barra.right
+    x_ultimo = rect_barra.right - margen_der - (tamano // 2)
+    y_centro = rect_barra.centery
+
+    for i in range(cantidad):
+        rect = pygame.Rect(0, 0, tamano, tamano)
+        rect.center = (x_ultimo - (cantidad - 1 - i) * separacion, y_centro)
+        rects.append(rect)
+
+    return rects
+
+PANEL_FINAL = pygame.Rect(0,0,460,250)
+BOTON_REINICIAR = pygame.Rect(0,0,150,38) 
+
+PANEL_FINAL.center = (920 // 2, 480 // 2)
+BOTON_REINICIAR.center = (PANEL_FINAL.centerx,PANEL_FINAL.bottom - 32)
+
+def calcular_rect_barra_paciencia(rect_zona, ancho=36, alto=6, separacion=4):
+    rect_barra = pygame.Rect(0, 0, ancho, alto)
+    rect_barra.centerx = rect_zona.centerx
+    rect_barra.bottom = rect_zona.top - separacion
+    return rect_barra
 
 
 

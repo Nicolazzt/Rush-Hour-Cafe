@@ -1,10 +1,12 @@
 import pygame
 from motor.juego_motor import MotorJuego
 from modelo.cafeteria import Cafeteria
-from ui.layout import RECT_COCINA,RECT_FREGADERO,RECT_MOSTRADOR,PANEL_DINERO,PANEL_PERDIDOS,PANEL_TIEMPO,BARRA_ABAJO,ZONA_DERECHA,ZONA_FILA,calcular_rects_mesas,calcular_rects_fila,calcular_rects_platos
-from ui.dibujo import dibujar_mesas,dibujar_zona_lateral,dibujar_panel,dibujar_cliente,dibujar_platos_mostrador
+from ui.layout import PANEL_FINAL,BOTON_REINICIAR,RECT_COCINA,RECT_FREGADERO,RECT_MOSTRADOR,PANEL_DINERO,PANEL_PERDIDOS,PANEL_TIEMPO,BARRA_ABAJO,ZONA_DERECHA,ZONA_FILA,calcular_rects_mesas,calcular_rects_fila,calcular_rects_platos,calcular_rects_mano
+from ui.dibujo import dibujar_mesas,dibujar_zona_lateral,dibujar_panel,dibujar_cliente,dibujar_platos_mostrador,dibujar_mano_mesera,dibujar_panel_fin
 from modelo.excepciones import ErrorAccionInvalida
-from modelo.acciones import TomarPedido,DejarComandas,RecogerPlato,EntregarPlato,Cobrar,RecogerSucio
+from modelo.acciones import TomarPedido,DejarComandas,RecogerPlato,EntregarPlato,Cobrar,RecogerSucio, LlevarAlTraste
+from modelo.enums import EstadoMesa,FaseCliente,EstadoPartida
+from constants import OBJETOS_EN_MANO
 
 pygame.init()
 
@@ -25,13 +27,19 @@ cliente_agarrado = None
 mensaje = ""
 
 
-
+rects_mano = calcular_rects_mano(BARRA_ABAJO, OBJETOS_EN_MANO)
 run = True
 
 while run:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             run = False
+        elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and motor.estado != EstadoPartida.JUGANDO:
+                if BOTON_REINICIAR.collidepoint(event.pos):
+                    cafe = Cafeteria(4)
+                    motor = MotorJuego(cafe)
+                    cliente_agarrado = None
+                    mensaje = ""
         elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             for i in range(len(cafe.fila_puerta)):
                 if rect_filas[i].collidepoint(event.pos):
@@ -41,6 +49,13 @@ while run:
                 mensaje = ""
                 try:
                     cafe.mesera.encolar_accion(DejarComandas(cafe.cocina))
+                except ErrorAccionInvalida as error:
+                    mensaje = str(error)
+
+            if RECT_FREGADERO.collidepoint(event.pos):
+                mensaje = ""
+                try:
+                    cafe.mesera.encolar_accion(LlevarAlTraste())
                 except ErrorAccionInvalida as error:
                     mensaje = str(error)
 
@@ -57,9 +72,22 @@ while run:
                 if rects_mesas[i].collidepoint(event.pos):
                     mensaje = ""
                     try:
-                        cafe.mesera.encolar_accion(TomarPedido(cafe.mesas[i]))
+                        accion = None
+                        if cafe.mesas[i].estado == EstadoMesa.SUCIA:
+                            accion = RecogerSucio(cafe.mesas[i])
+                        elif cafe.mesas[i].cliente is not None:
+                            if cafe.mesas[i].cliente.fase == FaseCliente.LEYENDO_MENU:
+                                accion = TomarPedido(cafe.mesas[i])
+                            elif cafe.mesas[i].cliente.fase == FaseCliente.ESPERANDO_COMIDA:
+                                accion = EntregarPlato(cafe.mesas[i])
+                            elif cafe.mesas[i].cliente.fase == FaseCliente.ESPERANDO_CUENTA:
+                                accion = Cobrar(cafe.mesas[i],cafe.caja)
+
+                        if accion is not None:
+                            cafe.mesera.encolar_accion(accion)
                     except ErrorAccionInvalida as error:
                         mensaje = str(error)
+
         elif event.type == pygame.MOUSEBUTTONUP and event.button == 1:
             if cliente_agarrado is not None:
                 for i in range(len(rects_mesas)):
@@ -97,7 +125,7 @@ while run:
     dibujar_cliente(pantalla,cafe.fila_puerta,rect_filas)
     dibujar_platos_mostrador(pantalla,fuente,cafe.mostrador.pedidos_disponibles,rect_platos)
 
-    texto_dinero = fuente.render(f"DINERO: {cafe.caja.dinero}$ / {motor.meta}$", True, (255,255,255)) 
+    texto_dinero = fuente.render(f"DINERO: {int(cafe.caja.dinero)}$ / {motor.meta}$", True, (255,255,255)) 
     pantalla.blit(texto_dinero,(PANEL_DINERO.x + 10, PANEL_DINERO.y + 8))
 
     texto_tiempo = fuente.render(f"TIEMPO: {int(motor.tiempo)}", True, (255,255,255)) 
@@ -118,6 +146,14 @@ while run:
     if mensaje:
         texto_error = fuente.render(mensaje, True, (255,255,255))
         pantalla.blit(texto_error, (BARRA_ABAJO.x + 10, BARRA_ABAJO.y + 8))
+
+    texto_mano = fuente.render("Mano:", True, (255, 255, 255))
+    pantalla.blit(texto_mano, (rects_mano[0].left - 52, BARRA_ABAJO.y + 8))
+    dibujar_mano_mesera(pantalla, fuente, cafe.mesera, rects_mano)
+
+    if motor.estado != EstadoPartida.JUGANDO:
+        dibujar_panel_fin(pantalla,fuente,PANEL_FINAL,BOTON_REINICIAR,motor.estado,motor.estrellas,cafe.caja.dinero,motor.meta)
+
 
     pygame.display.flip()
 
